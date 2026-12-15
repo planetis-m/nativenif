@@ -243,6 +243,8 @@ type FixtureRun = object
   output: string    ## the expected output, when the fixture prints its checks
 
 const fixtureRuns = [
+  FixtureRun(file: "tkeepovf", exitCode: 7,
+             label: "keepovf of a folded operation stores the value and clears the flag"),
   FixtureRun(file: "tsplice", exitCode: 29,
              label: "splice then constructors: the plan matches the lowering"),
   FixtureRun(file: "tgrowstore", exitCode: 32,
@@ -290,6 +292,15 @@ if nodeExe.len > 0:
     check r.label, (code and 0xFF) == r.exitCode and
       (r.output.len == 0 or strip(output) == r.output),
       "exit " & $code & "\n" & output
+
+# Without node the run above is skipped, but a folded keepovf operand used to
+# abort `generate` itself, so both targets must at least generate.
+for target in [wtJs, wtWasm]:
+  let kfile = path.parentDir / "tkeepovf.c.nif"
+  var kbuf = parseFromFile(kfile, sharedTags = tags)
+  var kmod = default(WebModule)
+  discard generate(kbuf, kfile, tags, target, kmod)
+check "a folded keepovf operand generates on both targets", true
 
 # `refuse` quits, so a refusal is read off a process (`--generate`). A plain
 # aggregate has no JS spelling as a splice RESULT (an argument is its address):

@@ -1,0 +1,17 @@
+(.nif27)
+(stmts@,1,tkeepovf.nim
+ (proc :main.0. (params) (i 32) (pragmas (exportc "main"))
+  (stmts
+   (var :big.0 . (i 64) 5000000000000000000)
+   (var :z.0 . (i 64) .)
+   (var :x.0 . (i 64) 5)
+   (var :y.0 . (i 64) .)
+   (keepovf (add (i 64) big.0 big.0) z.0)
+   (keepovf 0 x.0)
+   (if (elif (ovf) (stmts (ret 1))))
+   (if (elif (neq x.0 0) (stmts (ret 3))))
+   (keepovf (add (i 64) big.0 big.0) z.0)
+   (keepovf (conv (i 64) (conv (u 16) 47645)) y.0)
+   (if (elif (ovf) (stmts (ret 2))))
+   (if (elif (neq y.0 47645) (stmts (ret 4))))
+   (ret 7))))
