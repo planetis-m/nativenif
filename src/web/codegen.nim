@@ -3334,6 +3334,16 @@ proc genKeepovf(g: var WebGen; c: Cursor) =
     let dst = t
     skip t
     while t.hasMore: skip t
+    if arith.kind != TagLit or arith.exprKind notin {AddC, SubC, MulC, DivC, ModC}:
+      # The optimizer folded the operation into a value that cannot overflow
+      # (literal, conversion, ...): store it and clear the flag, as lengc does.
+      g.outp.tree ExprStmt: assignTo(g, dst, arith)
+      g.outp.tree ExprStmt:
+        g.outp.openTree Assign
+        g.outp.symUse GlobOvf
+        g.outp.numLit 0
+        g.outp.closeTag
+      return
     var a = arith
     var opKind: LengExpr = default(LengExpr)
     var typ, lhs, rhs: Cursor = default(Cursor)
